@@ -16,149 +16,114 @@ void main() {
   runApp(
     const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Stage11AdaptiveNavPage(),
+      home: Stage12InteractionPage(),
     ),
   );
 }
 
-class Stage11AdaptiveNavPage extends StatefulWidget {
-  const Stage11AdaptiveNavPage({super.key});
+class Stage12InteractionPage extends StatefulWidget {
+  const Stage12InteractionPage({super.key});
 
   @override
-  State<Stage11AdaptiveNavPage> createState() => _Stage11AdaptiveNavPageState();
+  State<Stage12InteractionPage> createState() => _Stage12InteractionPageState();
 }
 
-class _Stage11AdaptiveNavPageState extends State<Stage11AdaptiveNavPage> {
-  int _selectedIndex = 0;
+class _Stage12InteractionPageState extends State<Stage12InteractionPage> {
+  final Set<String> _favorites = <String>{};
+  String _selectedInfo = 'Ketuk kartu atau tekan lama untuk melihat info course.';
 
-  static const List<String> _titles = ['Home', 'Courses', 'Profile'];
-
-  NavigationBar _buildNavigationBar() {
-    return NavigationBar(
-      selectedIndex: _selectedIndex,
-      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
-        NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-      ],
-    );
-  }
-
-  NavigationRail _buildNavigationRail() {
-    return NavigationRail(
-      selectedIndex: _selectedIndex,
-      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-      labelType: NavigationRailLabelType.all,
-      destinations: const [
-        NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
-        NavigationRailDestination(icon: Icon(Icons.school), label: Text('Courses')),
-        NavigationRailDestination(icon: Icon(Icons.person), label: Text('Profile')),
-      ],
-    );
+  void _toggleFavorite(String code, String title) {
+    setState(() {
+      if (_favorites.contains(code)) {
+        _favorites.remove(code);
+        _selectedInfo = '$title dihapus dari favorite.';
+      } else {
+        _favorites.add(code);
+        _selectedInfo = '$title ditandai sebagai favorite.';
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      const _HomeTab(),
-      const _CoursesTab(),
-      const _ProfileTab(),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isExpanded = constraints.maxWidth >= 840;
-
-        if (!isExpanded) {
-          return Scaffold(
-            appBar: AppBar(title: Text('P5 - Tahap 11: ${_titles[_selectedIndex]}')),
-            body: pages[_selectedIndex],
-            bottomNavigationBar: _buildNavigationBar(),
-          );
-        }
-
-        return Scaffold(
-          appBar: AppBar(title: Text('P5 - Tahap 11: ${_titles[_selectedIndex]}')),
-          body: Row(
-            children: [
-              _buildNavigationRail(),
-              const VerticalDivider(width: 1),
-              Expanded(child: pages[_selectedIndex]),
-            ],
+    return Scaffold(
+      appBar: AppBar(title: const Text('P5 - Tahap 12: Interaction')),
+      body: Column(
+        children: [
+          Card(
+            margin: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+            child: ListTile(
+              leading: const Icon(Icons.touch_app),
+              title: const Text('$studentId - $studentName'),
+              subtitle: Text(_selectedInfo),
+            ),
           ),
-        );
-      },
-    );
-  }
-}
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: courses.length,
+              itemBuilder: (context, index) {
+                final course = courses[index];
+                final code = course['code'].toString();
+                final title = course['title'].toString();
+                final isFavorite = _favorites.contains(code);
 
-class _HomeTab extends StatelessWidget {
-  const _HomeTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '$studentId - $studentName',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const SizedBox(height: 8),
-              const Text('Adaptive shell: NavigationBar (< 840) ↔ NavigationRail (>= 840).'),
-              const SizedBox(height: 4),
-              Text('Total course tersedia: ${courses.length}'),
-            ],
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  clipBehavior: Clip.antiAlias,
+                  child: GestureDetector(
+                    onLongPress: () {
+                      setState(() {
+                        _selectedInfo =
+                            'Long press: $code • $title (${course['credits']} SKS, ${course['status']})';
+                      });
+                    },
+                    child: InkWell(
+                      onTap: () => _toggleFavorite(code, title),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '$code • ${course['credits']} SKS • ${course['status']}',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _toggleFavorite(code, title),
+                              icon: Icon(
+                                isFavorite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: isFavorite ? Colors.red : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CoursesTab extends StatelessWidget {
-  const _CoursesTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: courses.length,
-      itemBuilder: (context, index) {
-        final course = courses[index];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 10),
-          child: ListTile(
-            title: Text(course['title'].toString()),
-            subtitle: Text('${course['code']} • ${course['credits']} SKS'),
-            trailing: Text(course['status'].toString()),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Card(
-        child: ListTile(
-          leading: const Icon(Icons.badge, size: 32),
-          title: const Text(studentName),
-          subtitle: const Text('NIM: $studentId • Prodi Ilmu Komputer / Informatika'),
-        ),
+        ],
       ),
     );
   }
