@@ -14,7 +14,7 @@ class CourseCard extends StatelessWidget {
     required this.onTap,
     required this.onToggleFavorite,
   });
-
+// Tahap 3: CourseCard menerima isFavorite & callback onToggleFavorite dari parent (Single Source of Truth)
   @override
   Widget build(BuildContext context) {
     return Card(
