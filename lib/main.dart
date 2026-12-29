@@ -6,34 +6,45 @@ const String studentId = '2415051064';
 void main() {
   runApp(const MaterialApp(
     debugShowCheckedModeBanner: false,
-    home: Stage1Page(),
+    home: Stage2MediaQueryPage(),
   ));
 }
 
-class Stage1Page extends StatelessWidget {
-  const Stage1Page({super.key});
+class Stage2MediaQueryPage extends StatelessWidget {
+  const Stage2MediaQueryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final width = media.size.width;
+    final height = media.size.height;
+    final orientation = media.orientation;
+    final layoutLabel = width < 600 ? 'Compact' : 'Wide';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('P5 - Tahap 1: Responsive Problem')),
+      appBar: AppBar(title: const Text('P5 - Tahap 2: MediaQuery')),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Uji dulu width: 500 di emulator sempit/portrait, lalu ubah ke double.infinity
-            Container(
-              width: 500,
-              padding: const EdgeInsets.all(16),
-              color: Colors.blue.shade50,
-              child: const Text(
-                '$studentId - $studentName',
-                maxLines: 1,
-                softWrap: false,
-              ),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$studentId - $studentName',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                const SizedBox(height: 12),
+                Text('Width: ${width.toStringAsFixed(0)}'),
+                Text('Height: ${height.toStringAsFixed(0)}'),
+                Text('Orientation: $orientation'),
+                const SizedBox(height: 8),
+                Text('Kategori: $layoutLabel'),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
