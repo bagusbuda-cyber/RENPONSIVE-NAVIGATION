@@ -3,135 +3,84 @@ import 'package:flutter/material.dart';
 const String studentName = 'Made Bagus Buda Ariawan';
 const String studentId = '2415051064';
 
+const List<String> skills = [
+  'Flutter',
+  'Dart',
+  'Responsive UI',
+  'Navigation',
+  'State',
+  'REST API',
+  'Git',
+];
+
 void main() {
   runApp(
     const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Stage3LayoutBuilderPage(),
+      home: Stage4FlexiblePage(),
     ),
   );
 }
 
-class Stage3LayoutBuilderPage extends StatelessWidget {
-  const Stage3LayoutBuilderPage({super.key});
+class Stage4FlexiblePage extends StatelessWidget {
+  const Stage4FlexiblePage({super.key});
+
+  Widget _buildPanel(String label, Color color) {
+    return Container(
+      height: 90,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('P5 - Tahap 3: LayoutBuilder')),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          if (width < 600) {
-            return CompactLayout(maxWidth: width);
-          } else if (width < 840) {
-            return MediumLayout(maxWidth: width);
-          }
-          return ExpandedLayout(maxWidth: width);
-        },
-      ),
-    );
-  }
-}
-
-class CompactLayout extends StatelessWidget {
-  final double maxWidth;
-  const CompactLayout({super.key, required this.maxWidth});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          color: Colors.blue.shade50,
-          child: ListTile(
-            leading: const Icon(Icons.phone_android),
-            title: const Text('$studentId - $studentName'),
-            subtitle: Text('Compact (< 600) • maxWidth: ${maxWidth.toStringAsFixed(0)}'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class MediumLayout extends StatelessWidget {
-  final double maxWidth;
-  const MediumLayout({super.key, required this.maxWidth});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Card(
-              color: Colors.teal.shade50,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.tablet_android, size: 32),
-                    const SizedBox(height: 8),
-                    const Text('$studentId - $studentName', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text('Medium (600–839) • ${maxWidth.toStringAsFixed(0)} px'),
-                  ],
+      appBar: AppBar(title: const Text('P5 - Tahap 4: Expanded & Wrap')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              '$studentId - $studentName',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: _buildPanel('Panel A (flex 2)', Colors.blue.shade100),
                 ),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 1,
+                  child: _buildPanel('Panel B (flex 1)', Colors.teal.shade100),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Card(
-              child: Center(child: Text('Panel Pendamping Medium')),
+            const SizedBox(height: 20),
+            const Text(
+              'Skills (Wrap):',
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ExpandedLayout extends StatelessWidget {
-  final double maxWidth;
-  const ExpandedLayout({super.key, required this.maxWidth});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        NavigationRail(
-          selectedIndex: 0,
-          onDestinationSelected: (_) {},
-          destinations: const [
-            NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
-            NavigationRailDestination(icon: Icon(Icons.school), label: Text('Courses')),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: skills.map((skill) => Chip(label: Text(skill))).toList(),
+            ),
           ],
         ),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
-              color: Colors.indigo.shade50,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('$studentId - $studentName', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    Text('Expanded (>= 840) • maxWidth: ${maxWidth.toStringAsFixed(0)} px'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
