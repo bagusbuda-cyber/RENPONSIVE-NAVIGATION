@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../widgets/local_state_demo.dart';
+import '../widgets/value_notifier_demo.dart';
 
 class HomePage extends StatelessWidget {
   final int totalCourses;
