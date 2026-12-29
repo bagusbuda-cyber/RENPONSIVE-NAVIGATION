@@ -51,13 +51,45 @@ void main() {
   );
 }
 
-class CourseListPage extends StatelessWidget {
+class CourseListPage extends StatefulWidget {
   const CourseListPage({super.key});
+
+  @override
+  State<CourseListPage> createState() => _CourseListPageState();
+}
+
+class _CourseListPageState extends State<CourseListPage> {
+  final Set<String> _favorites = <String>{};
+
+  Future<void> _openDetail(Map<String, dynamic> course) async {
+    final code = course['code'].toString();
+    final isCurrentlyFavorite = _favorites.contains(code);
+
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => CourseDetailPage(
+          course: course,
+          isFavorite: isCurrentlyFavorite,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (result == true) {
+      setState(() => _favorites.add(code));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${course['title']} ditambahkan ke Favorite'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('P5 - Tahap 8: Course List')),
+      appBar: AppBar(title: const Text('P5 - Tahap 9: Returning Data')),
       body: Column(
         children: [
           Card(
@@ -65,7 +97,7 @@ class CourseListPage extends StatelessWidget {
             child: ListTile(
               leading: const Icon(Icons.school),
               title: const Text('$studentId - $studentName'),
-              subtitle: const Text('Tekan item course untuk melihat detail'),
+              subtitle: Text('Favorite tersimpan: ${_favorites.length} course'),
             ),
           ),
           Expanded(
@@ -74,22 +106,21 @@ class CourseListPage extends StatelessWidget {
               itemCount: courses.length,
               itemBuilder: (context, index) {
                 final course = courses[index];
+                final code = course['code'].toString();
+                final isFav = _favorites.contains(code);
+
                 return Card(
                   margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     title: Text(course['title'].toString()),
                     subtitle: Text(
-                      '${course['code']} • ${course['credits']} SKS • ${course['status']}',
+                      '$code • ${course['credits']} SKS • ${course['status']}',
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => CourseDetailPage(course: course),
-                        ),
-                      );
-                    },
+                    trailing: Icon(
+                      isFav ? Icons.favorite : Icons.chevron_right,
+                      color: isFav ? Colors.red : null,
+                    ),
+                    onTap: () => _openDetail(course),
                   ),
                 );
               },
@@ -103,10 +134,12 @@ class CourseListPage extends StatelessWidget {
 
 class CourseDetailPage extends StatelessWidget {
   final Map<String, dynamic> course;
+  final bool isFavorite;
 
   const CourseDetailPage({
     super.key,
     required this.course,
+    required this.isFavorite,
   });
 
   @override
@@ -136,9 +169,15 @@ class CourseDetailPage extends StatelessWidget {
                 Text('SKS: ${course['credits']}'),
                 Text('Status: ${course['status']}'),
                 const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Kembali'),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(context, true),
+                  icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+                  label: Text(isFavorite ? 'Sudah Favorite' : 'Pilih / Favorite'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Kembali Tanpa Pilih'),
                 ),
               ],
             ),
