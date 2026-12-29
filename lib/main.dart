@@ -7,19 +7,19 @@ void main() {
   runApp(
     const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Stage13FeedbackFormPage(),
+      home: Stage14FeedbackPage(),
     ),
   );
 }
 
-class Stage13FeedbackFormPage extends StatefulWidget {
-  const Stage13FeedbackFormPage({super.key});
+class Stage14FeedbackPage extends StatefulWidget {
+  const Stage14FeedbackPage({super.key});
 
   @override
-  State<Stage13FeedbackFormPage> createState() => _Stage13FeedbackFormPageState();
+  State<Stage14FeedbackPage> createState() => _Stage14FeedbackPageState();
 }
 
-class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
+class _Stage14FeedbackPageState extends State<Stage14FeedbackPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController =
       TextEditingController(text: studentName);
@@ -27,7 +27,8 @@ class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
       TextEditingController(text: studentId);
   final TextEditingController _commentController = TextEditingController();
 
-  String? _submittedSummary;
+  bool _isSubmitting = false;
+  String? _lastFeedback;
 
   @override
   void dispose() {
@@ -37,21 +38,54 @@ class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
     super.dispose();
   }
 
-  void _submitForm() {
+  Future<void> _submitWithConfirmation() async {
+    if (_isSubmitting) return;
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Konfirmasi'),
+        content: const Text('Lanjutkan pengiriman feedback ini?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Kirim'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isSubmitting = true);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (!mounted) return;
+
+    final summary =
+        '${_nimController.text.trim()} - ${_nameController.text.trim()}: '
+        '"${_commentController.text.trim()}"';
+
     setState(() {
-      _submittedSummary =
-          '${_nimController.text.trim()} - ${_nameController.text.trim()}: '
-          '"${_commentController.text.trim()}"';
+      _isSubmitting = false;
+      _lastFeedback = summary;
+      _commentController.clear();
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Data berhasil disimpan')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('P5 - Tahap 13: Form & Validation')),
+      appBar: AppBar(title: const Text('P5 - Tahap 14: SnackBar & Dialog')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -66,12 +100,10 @@ class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
                     labelText: 'Nama',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Nama wajib diisi';
-                    }
-                    return null;
-                  },
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty)
+                          ? 'Nama wajib diisi'
+                          : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -80,12 +112,10 @@ class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
                     labelText: 'NIM',
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'NIM wajib diisi';
-                    }
-                    return null;
-                  },
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty)
+                          ? 'NIM wajib diisi'
+                          : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -98,27 +128,29 @@ class _Stage13FeedbackFormPageState extends State<Stage13FeedbackFormPage> {
                   ),
                   validator: (value) {
                     final text = value?.trim() ?? '';
-                    if (text.isEmpty) {
-                      return 'Komentar wajib diisi';
-                    }
-                    if (text.length < 5) {
-                      return 'Komentar minimal 5 karakter';
-                    }
+                    if (text.isEmpty) return 'Komentar wajib diisi';
+                    if (text.length < 5) return 'Komentar minimal 5 karakter';
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: _submitForm,
-                  child: const Text('Kirim Feedback'),
+                  onPressed: _isSubmitting ? null : _submitWithConfirmation,
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Kirim Feedback'),
                 ),
-                if (_submittedSummary != null) ...[
+                if (_lastFeedback != null) ...[
                   const SizedBox(height: 16),
                   Card(
                     color: Colors.green.shade50,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
-                      child: Text(_submittedSummary!),
+                      child: Text(_lastFeedback!),
                     ),
                   ),
                 ],
