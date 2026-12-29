@@ -16,26 +16,47 @@ void main() {
   runApp(
     const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Stage10NavPage(),
+      home: Stage11AdaptiveNavPage(),
     ),
   );
 }
 
-class Stage10NavPage extends StatefulWidget {
-  const Stage10NavPage({super.key});
+class Stage11AdaptiveNavPage extends StatefulWidget {
+  const Stage11AdaptiveNavPage({super.key});
 
   @override
-  State<Stage10NavPage> createState() => _Stage10NavPageState();
+  State<Stage11AdaptiveNavPage> createState() => _Stage11AdaptiveNavPageState();
 }
 
-class _Stage10NavPageState extends State<Stage10NavPage> {
+class _Stage11AdaptiveNavPageState extends State<Stage11AdaptiveNavPage> {
   int _selectedIndex = 0;
 
-  static const List<String> _titles = [
-    'Home',
-    'Courses',
-    'Profile',
-  ];
+  static const List<String> _titles = ['Home', 'Courses', 'Profile'];
+
+  NavigationBar _buildNavigationBar() {
+    return NavigationBar(
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+        NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
+        NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+      ],
+    );
+  }
+
+  NavigationRail _buildNavigationRail() {
+    return NavigationRail(
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+      labelType: NavigationRailLabelType.all,
+      destinations: const [
+        NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
+        NavigationRailDestination(icon: Icon(Icons.school), label: Text('Courses')),
+        NavigationRailDestination(icon: Icon(Icons.person), label: Text('Profile')),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,20 +66,29 @@ class _Stage10NavPageState extends State<Stage10NavPage> {
       const _ProfileTab(),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text('P5 - Tahap 10: ${_titles[_selectedIndex]}')),
-      body: pages[_selectedIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isExpanded = constraints.maxWidth >= 840;
+
+        if (!isExpanded) {
+          return Scaffold(
+            appBar: AppBar(title: Text('P5 - Tahap 11: ${_titles[_selectedIndex]}')),
+            body: pages[_selectedIndex],
+            bottomNavigationBar: _buildNavigationBar(),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(title: Text('P5 - Tahap 11: ${_titles[_selectedIndex]}')),
+          body: Row(
+            children: [
+              _buildNavigationRail(),
+              const VerticalDivider(width: 1),
+              Expanded(child: pages[_selectedIndex]),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -82,7 +112,7 @@ class _HomeTab extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 8),
-              const Text('Selamat datang di Course Explorer (Pertemuan 5).'),
+              const Text('Adaptive shell: NavigationBar (< 840) ↔ NavigationRail (>= 840).'),
               const SizedBox(height: 4),
               Text('Total course tersedia: ${courses.length}'),
             ],
