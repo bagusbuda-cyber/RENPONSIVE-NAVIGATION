@@ -7,77 +7,83 @@ void main() {
   runApp(
     const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Stage6ScrollPage(),
+      home: HomePage(),
     ),
   );
 }
 
-class Stage6ScrollPage extends StatefulWidget {
-  const Stage6ScrollPage({super.key});
-
-  @override
-  State<Stage6ScrollPage> createState() => _Stage6ScrollPageState();
-}
-
-class _Stage6ScrollPageState extends State<Stage6ScrollPage> {
-  final TextEditingController _noteController = TextEditingController();
-  final TextEditingController _topicController = TextEditingController();
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    _topicController.dispose();
-    super.dispose();
-  }
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(title: const Text('P5 - Tahap 6: Scroll & Keyboard')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.person),
-                  title: const Text('$studentId - $studentName'),
-                  subtitle: const Text('Profil & Form Uji Keyboard'),
+      appBar: AppBar(title: const Text('P5 - Tahap 7: HomePage')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  '$studentId - $studentName',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _topicController,
-                decoration: const InputDecoration(
-                  labelText: 'Topik Fokus',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 8),
+                const Text('Halaman awal pada navigation stack.'),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (context) => const DetailPage(),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Detail'),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _noteController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan Praktikum',
-                  border: OutlineInputBorder(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailPage extends StatelessWidget {
+  const DetailPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('P5 - Tahap 7: DetailPage')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  '$studentId - $studentName',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-              ),
-              const SizedBox(height: 16),
-              for (int i = 1; i <= 6; i++)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: Text('#$i'),
-                    title: Text('Ringkasan Modul $i'),
-                    subtitle: const Text(
-                      'Konten tambahan untuk memastikan tinggi halaman melebihi layar.',
-                    ),
-                  ),
+                const SizedBox(height: 8),
+                const Text('Halaman detail di atas stack HomePage.'),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Kembali'),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
