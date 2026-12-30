@@ -22,8 +22,14 @@ class CourseSupabaseService implements CourseDataSource {
   }
 
   @override
-  Future<Course> createCourse(Course course) {
-    throw UnimplementedError('createCourse akan diimplementasikan di Tahap 13');
+  Future<Course> createCourse(Course course) async {
+    final response = await _client
+        .from(_table)
+        .insert(course.toJson())
+        .select('id, code, title, credits, status')
+        .single();
+
+    return Course.fromJson(response);
   }
 
   @override
