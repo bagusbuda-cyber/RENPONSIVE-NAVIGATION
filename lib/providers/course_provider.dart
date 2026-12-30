@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart';
 import '../core/constants.dart';
+import '../repositories/course_repository.dart';
 
 class CourseProvider extends ChangeNotifier {
-  // Identitas: $studentId - $studentName
+  final CourseRepository repository;
+
+  CourseProvider(this.repository);
+
+  // Identitas: 2415051064 - Made Bagus Buda Ariawan
   final String ownerInfo = '$studentId - $studentName';
 
   final Set<String> _favorites = <String>{};
