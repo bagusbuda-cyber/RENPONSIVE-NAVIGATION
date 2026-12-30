@@ -9,7 +9,7 @@ class CourseApiService {
   final String baseUrl;
 
   Future<List<Course>> getCourses() async {
-    final response = await http.get(Uri.parse('$baseUrl/posts?_limit=15'));
+    final response = await http.get(Uri.parse('$baseUrl/posts?_limit=5'));
     if (response.statusCode != 200) {
       throw Exception('Gagal mengambil course (HTTP ${response.statusCode})');
     }

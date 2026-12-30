@@ -1,8 +1,10 @@
+// 2415051064 - Made Bagus Buda Ariawan
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
+import '../widgets/error_view.dart';
 import 'course_detail_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -29,6 +31,7 @@ class HomePage extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () => context.read<CourseProvider>().loadCourses(),
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           Card(
@@ -41,7 +44,9 @@ class HomePage extends StatelessWidget {
               subtitle: const Text('NIM: $studentId • Course Data Manager'),
               trailing: IconButton(
                 tooltip: 'Muat ulang data',
-                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                onPressed: provider.isLoading
+                    ? null
+                    : () => context.read<CourseProvider>().loadCourses(),
                 icon: const Icon(Icons.refresh),
               ),
             ),
@@ -49,23 +54,40 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 12),
           if (provider.isLoading)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 12),
+                    Text('Memuat data course...'),
+                  ],
+                ),
+              ),
             )
           else if (provider.error != null)
+            ErrorView(
+              message: provider.error!,
+              onRetry: () => context.read<CourseProvider>().loadCourses(),
+            )
+          else if (provider.courses.isEmpty)
             Card(
-              color: Colors.red.shade50,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(24),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Gagal memuat data: ${provider.error}'),
+                    const Icon(Icons.inbox_outlined, size: 48),
                     const SizedBox(height: 8),
-                    FilledButton(
+                    const Text(
+                      'Data course belum tersedia',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
                       onPressed: () =>
                           context.read<CourseProvider>().loadCourses(),
-                      child: const Text('Coba Lagi'),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Muat Ulang'),
                     ),
                   ],
                 ),
@@ -112,27 +134,19 @@ class HomePage extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            if (previewCourses.isEmpty)
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('Data course belum tersedia.'),
-                ),
-              )
-            else
-              ...previewCourses.map(
-                (course) => CourseCard(
-                  course: course,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CourseDetailPage(course: course),
-                      ),
-                    );
-                  },
-                ),
+            ...previewCourses.map(
+              (course) => CourseCard(
+                course: course,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CourseDetailPage(course: course),
+                    ),
+                  );
+                },
               ),
+            ),
           ],
         ],
       ),

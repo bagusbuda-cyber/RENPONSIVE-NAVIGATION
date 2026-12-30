@@ -5,6 +5,8 @@ import '../models/course.dart';
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import 'course_detail_page.dart';
+import '../widgets/error_view.dart';
+
 
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
@@ -28,6 +30,18 @@ class _CoursesPageState extends State<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CourseProvider>();
+    if (provider.isLoading) {
+    return const Center(child: CircularProgressIndicator());
+    }
+    if (provider.error != null) {
+      return ErrorView(
+        message: provider.error!,
+        onRetry: provider.loadCourses,
+      );
+    }
+    if (provider.courses.isEmpty) {
+      return const Center(child: Text('Data course belum tersedia'));
+    }
 
     if (provider.isLoading && provider.courses.isEmpty) {
       return const Center(child: CircularProgressIndicator());
