@@ -1,64 +1,134 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../core/constants.dart';
-import '../widgets/local_state_demo.dart';
-import '../widgets/value_notifier_demo.dart';
-import '../widgets/provider_usage_demo.dart';
-import '../models/course.dart';
-import '../widgets/async_course_list.dart';
+import '../providers/course_provider.dart';
+import '../widgets/course_card.dart';
+import 'course_detail_page.dart';
 
 class HomePage extends StatelessWidget {
-  final int totalCourses;
-  final int favoriteCount;
   final int feedbackCount;
   final VoidCallback onOpenCourses;
+  final VoidCallback onOpenFavorites;
 
   const HomePage({
     super.key,
-    required this.totalCourses,
-    required this.favoriteCount,
     required this.feedbackCount,
     required this.onOpenCourses,
+    required this.onOpenFavorites,
   });
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final tier = width < 600
-        ? 'Compact'
-        : width < 840
-            ? 'Medium'
-            : 'Expanded';
+    final provider = context.watch<CourseProvider>();
+    final activeCourses =
+        provider.courses.where((c) => c.status == 'active').toList();
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return RefreshIndicator(
+      onRefresh: () => context.read<CourseProvider>().loadCourses(),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           Card(
             child: ListTile(
-              leading: const Icon(Icons.badge, size: 32),
-              title: const Text('$studentId - $studentName'),
-              subtitle: Text(
-                'Mode layout aktif: $tier (${width.toStringAsFixed(0)} px)',
+              leading: const CircleAvatar(child: Icon(Icons.person)),
+              title: const Text(
+                studentName,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: const Text('NIM: $studentId • Course Explorer v2'),
+              trailing: IconButton(
+                tooltip: 'Muat ulang data',
+                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                icon: const Icon(Icons.refresh),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              Chip(label: Text('Courses: $totalCourses')),
-              Chip(label: Text('Favorites: $favoriteCount')),
-              Chip(label: Text('Feedback: $feedbackCount')),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: onOpenCourses,
-            icon: const Icon(Icons.arrow_forward),
-            label: const Text('Jelajahi Daftar Course'),
-          ),
+          if (provider.isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (provider.error != null)
+            Card(
+              color: Colors.red.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Gagal memuat data: ${provider.error}'),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () =>
+                          context.read<CourseProvider>().loadCourses(),
+                      child: const Text('Coba Lagi'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(label: Text('Total Course: ${provider.courses.length}')),
+                Chip(label: Text('Total SKS: ${provider.totalCredits}')),
+                Chip(label: Text('Selesai: ${provider.doneCount}')),
+                Chip(label: Text('Aktif: ${provider.activeCount}')),
+                Chip(label: Text('Favorites: ${provider.favoriteCount}')),
+                Chip(label: Text('Feedback: $feedbackCount')),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onOpenCourses,
+                    icon: const Icon(Icons.school),
+                    label: const Text('Jelajahi Courses'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onOpenFavorites,
+                    icon: const Icon(Icons.favorite),
+                    label: Text('Favorites (${provider.favoriteCount})'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Course Sedang Aktif',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (activeCourses.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Tidak ada course aktif saat ini.'),
+                ),
+              )
+            else
+              ...activeCourses.map(
+                (course) => CourseCard(
+                  course: course,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CourseDetailPage(course: course),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
         ],
       ),
     );

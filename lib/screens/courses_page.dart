@@ -29,7 +29,7 @@ class _CoursesPageState extends State<CoursesPage> {
   Widget build(BuildContext context) {
     final provider = context.watch<CourseProvider>();
 
-    if (provider.isLoading) {
+    if (provider.isLoading && provider.courses.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -52,12 +52,7 @@ class _CoursesPageState extends State<CoursesPage> {
       );
     }
 
-    final filteredCourses = provider.courses.where((course) {
-      final q = _query.trim().toLowerCase();
-      if (q.isEmpty) return true;
-      return course.title.toLowerCase().contains(q) ||
-          course.code.toLowerCase().contains(q);
-    }).toList();
+    final filteredCourses = provider.filterCourses(_query);
 
     return Column(
       children: [
@@ -71,12 +66,12 @@ class _CoursesPageState extends State<CoursesPage> {
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-              Text('Favorites: ${provider.favoriteCount}'),
+              Text('Tampil: ${filteredCourses.length}/${provider.courses.length}'),
             ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: TextField(
             decoration: const InputDecoration(
               hintText: 'Cari kode atau nama course...',
@@ -90,20 +85,55 @@ class _CoursesPageState extends State<CoursesPage> {
             },
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Semua'),
+                selected: provider.selectedStatus == 'all',
+                onSelected: (_) =>
+                    context.read<CourseProvider>().setStatusFilter('all'),
+              ),
+              ChoiceChip(
+                label: const Text('Active'),
+                selected: provider.selectedStatus == 'active',
+                onSelected: (_) =>
+                    context.read<CourseProvider>().setStatusFilter('active'),
+              ),
+              ChoiceChip(
+                label: const Text('Done'),
+                selected: provider.selectedStatus == 'done',
+                onSelected: (_) =>
+                    context.read<CourseProvider>().setStatusFilter('done'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         Expanded(
-          child: filteredCourses.isEmpty
-              ? const Center(child: Text('Course tidak ditemukan.'))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: filteredCourses.length,
-                  itemBuilder: (context, index) {
-                    final course = filteredCourses[index];
-                    return CourseCard(
-                      course: course,
-                      onTap: () => _openDetail(course),
-                    );
-                  },
-                ),
+          child: RefreshIndicator(
+            onRefresh: () => context.read<CourseProvider>().loadCourses(),
+            child: filteredCourses.isEmpty
+                ? ListView(
+                    children: const [
+                      SizedBox(height: 80),
+                      Center(child: Text('Course tidak ditemukan.')),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    itemCount: filteredCourses.length,
+                    itemBuilder: (context, index) {
+                      final course = filteredCourses[index];
+                      return CourseCard(
+                        course: course,
+                        onTap: () => _openDetail(course),
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
     );

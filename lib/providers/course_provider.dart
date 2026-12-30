@@ -9,16 +9,24 @@ class CourseProvider extends ChangeNotifier {
   CourseProvider(this.repository);
 
   // Identitas: 2415051064 - Made Bagus Buda Ariawan
-  final String ownerInfo = '$studentId - $studentName';
+  final String ownerInfo = '$studentId -$studentName';
 
   List<Course> courses = <Course>[];
   bool isLoading = false;
   String? error;
+  String selectedStatus = 'all';
 
   final Set<String> _favorites = <String>{};
 
   Set<String> get favorites => Set.unmodifiable(_favorites);
   int get favoriteCount => _favorites.length;
+
+  List<Course> get favoriteCourses =>
+      courses.where((c) => _favorites.contains(c.code)).toList();
+
+  int get totalCredits => courses.fold(0, (sum, c) => sum + c.credits);
+  int get activeCount => courses.where((c) => c.status == 'active').length;
+  int get doneCount => courses.where((c) => c.status == 'done').length;
 
   bool isFavorite(String code) => _favorites.contains(code);
 
@@ -31,14 +39,35 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearFavorites() {
+    _favorites.clear();
+    notifyListeners();
+  }
+
+  void setStatusFilter(String status) {
+    selectedStatus = status;
+    notifyListeners();
+  }
+
+  List<Course> filterCourses(String query) {
+    final q = query.trim().toLowerCase();
+    return courses.where((course) {
+      final matchesStatus =
+          selectedStatus == 'all' || course.status == selectedStatus;
+      final matchesQuery = q.isEmpty ||
+          course.title.toLowerCase().contains(q) ||
+          course.code.toLowerCase().contains(q);
+      return matchesStatus && matchesQuery;
+    }).toList();
+  }
+
   Future<void> loadCourses() async {
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      // Delay singkat opsional agar indikator loading sempat terlihat saat diuji
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 400));
       courses = await repository.getCourses();
     } catch (e) {
       error = e.toString();
