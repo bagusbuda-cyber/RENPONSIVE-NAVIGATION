@@ -12,9 +12,9 @@ void main() {
 
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(courseRepository),
+      create: (_) => CourseProvider(courseRepository)..loadCourses(),
       child: const CourseExplorerApp(),
-    ),
+    )
   );
 }
 
