@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:renponsive_navigation/models/course.dart';
 import 'package:renponsive_navigation/providers/course_provider.dart';
 import 'package:renponsive_navigation/repositories/course_repository.dart';
-import 'package:renponsive_navigation/services/course_api_service.dart';
+import 'package:renponsive_navigation/services/course_data_source.dart';
 
-class FakeCourseService extends CourseApiService {
+class FakeCourseService implements CourseDataSource {
   final bool shouldFail;
 
-  FakeCourseService({this.shouldFail = false}) : super('https://fake.api');
+  FakeCourseService({this.shouldFail = false});
 
   @override
   Future<List<Course>> getCourses() async {
@@ -16,10 +16,19 @@ class FakeCourseService extends CourseApiService {
       throw Exception('Simulasi gagal memuat data course');
     }
     return const [
-      Course(code: 'MOB01', title: 'Git & GitHub', credits: 2, status: 'done'),
-      Course(code: 'MOB05', title: 'State Management', credits: 3, status: 'active'),
+      Course(id: 1, code: 'MOB01', title: 'Git & GitHub', credits: 2, status: 'done'),
+      Course(id: 2, code: 'MOB05', title: 'State Management', credits: 3, status: 'active'),
     ];
   }
+
+  @override
+  Future<Course> createCourse(Course course) async => course;
+
+  @override
+  Future<void> updateCourse(int id, Course course) async {}
+
+  @override
+  Future<void> deleteCourse(int id) async {}
 }
 
 void main() {

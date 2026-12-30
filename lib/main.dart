@@ -5,16 +5,20 @@ import 'providers/course_provider.dart';
 import 'screens/responsive_shell.dart';
 import 'repositories/course_repository.dart';
 import 'services/course_api_service.dart';
+import 'services/course_data_source.dart';
 
 void main() {
-  final courseRepository = CourseRepository(CourseApiService(apiBaseUrl));
+  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  final repository = CourseRepository(dataSource);
+
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(courseRepository)..loadCourses(),
-      child: const CourseExplorerApp(), // sesuaikan jika nama class app-mu MyApp
+      create: (_) => CourseProvider(repository)..loadCourses(),
+      child: const CourseExplorerApp(),
     ),
   );
 }
+
 
 class CourseExplorerApp extends StatelessWidget {
   const CourseExplorerApp({super.key});
