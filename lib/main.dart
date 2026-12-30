@@ -2,12 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'core/constants.dart';
 import 'core/supabase_config.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
-import 'services/course_api_service.dart';
 import 'services/course_data_source.dart';
+import 'services/course_supabase_service.dart';
 import 'screens/responsive_shell.dart';
 
 Future<void> main() async {
@@ -18,8 +17,9 @@ Future<void> main() async {
     anonKey: supabaseAnonKey,
   );
 
-  // Tahap 10 masih memakai CourseApiService; nanti di Tahap 12 diganti ke CourseSupabaseService
-  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  // Repository Pattern: ganti sumber data dari REST API ke Supabase cukup di sini
+  final CourseDataSource dataSource =
+      CourseSupabaseService(Supabase.instance.client);
   final repository = CourseRepository(dataSource);
 
   runApp(

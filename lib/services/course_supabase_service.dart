@@ -1,0 +1,38 @@
+// 2415051064 - Made Bagus Buda Ariawan
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../models/course.dart';
+import 'course_data_source.dart';
+
+class CourseSupabaseService implements CourseDataSource {
+  CourseSupabaseService(this._client);
+
+  final SupabaseClient _client;
+  static const String _table = 'courses';
+
+  @override
+  Future<List<Course>> getCourses() async {
+    final response = await _client
+        .from(_table)
+        .select('id, code, title, credits, status')
+        .order('id', ascending: true);
+
+    return (response as List<dynamic>)
+        .map((e) => Course.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  @override
+  Future<Course> createCourse(Course course) {
+    throw UnimplementedError('createCourse akan diimplementasikan di Tahap 13');
+  }
+
+  @override
+  Future<void> updateCourse(int id, Course course) {
+    throw UnimplementedError('updateCourse akan diimplementasikan di Tahap 14');
+  }
+
+  @override
+  Future<void> deleteCourse(int id) {
+    throw UnimplementedError('deleteCourse akan diimplementasikan di Tahap 15');
+  }
+}
