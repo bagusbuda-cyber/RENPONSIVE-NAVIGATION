@@ -1,9 +1,20 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import 'course_detail_page.dart';
+
+// Fungsi GET sementara untuk Tahap 2 (akan dipindahkan ke service di Tahap 4)
+Future<List<dynamic>> fetchCourses() async {
+  final response = await http.get(Uri.parse(apiUrl));
+  if (response.statusCode == 200) {
+    return jsonDecode(response.body) as List<dynamic>;
+  }
+  throw Exception('HTTP ${response.statusCode}');
+}
 
 class HomePage extends StatelessWidget {
   final int feedbackCount;
@@ -35,7 +46,7 @@ class HomePage extends StatelessWidget {
                 studentName,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: const Text('NIM: $studentId • Course Explorer v2'),
+              subtitle: const Text('NIM: $studentId • Course Data Manager'),
               trailing: IconButton(
                 tooltip: 'Muat ulang data',
                 onPressed: () => context.read<CourseProvider>().loadCourses(),
@@ -43,6 +54,8 @@ class HomePage extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          const _HttpGetTestCard(),
           const SizedBox(height: 12),
           if (provider.isLoading)
             const Padding(
@@ -130,6 +143,79 @@ class HomePage extends StatelessWidget {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _HttpGetTestCard extends StatefulWidget {
+  const _HttpGetTestCard();
+
+  @override
+  State<_HttpGetTestCard> createState() => _HttpGetTestCardState();
+}
+
+class _HttpGetTestCardState extends State<_HttpGetTestCard> {
+  bool _loading = false;
+  String _statusText = 'Belum diuji';
+  bool _isError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _runGetTest();
+  }
+
+  Future<void> _runGetTest() async {
+    setState(() {
+      _loading = true;
+      _isError = false;
+    });
+
+    try {
+      final items = await fetchCourses();
+      debugPrint('[$studentId] HTTP GET berhasil: ${items.length} item dari $apiUrl');
+      if (!mounted) return;
+      setState(() {
+        _statusText = 'HTTP 200 OK • ${items.length} item berhasil diambil';
+      });
+    } catch (e) {
+      debugPrint('[$studentId] HTTP GET error: $e');
+      if (!mounted) return;
+      setState(() {
+        _isError = true;
+        _statusText = 'Error: $e';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: _isError ? Colors.red.shade50 : Colors.blue.shade50,
+      child: ListTile(
+        leading: _loading
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            : Icon(_isError ? Icons.error_outline : Icons.cloud_done_outlined),
+        title: const Text(
+          'Uji HTTP GET (Tahap 2)',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text('$_statusText\n$apiUrl'),
+        isThreeLine: true,
+        trailing: IconButton(
+          tooltip: 'Uji ulang GET',
+          onPressed: _loading ? null : _runGetTest,
+          icon: const Icon(Icons.sync),
+        ),
       ),
     );
   }
