@@ -3,15 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:renponsive_navigation/models/course.dart';
 import 'package:renponsive_navigation/providers/course_provider.dart';
 import 'package:renponsive_navigation/repositories/course_repository.dart';
-import 'package:renponsive_navigation/services/course_service.dart';
+import 'package:renponsive_navigation/services/course_api_service.dart';
 
-class FakeCourseService extends CourseService {
+class FakeCourseService extends CourseApiService {
   final bool shouldFail;
 
-  FakeCourseService({this.shouldFail = false});
+  FakeCourseService({this.shouldFail = false}) : super('https://fake.api');
 
   @override
-  Future<List<Course>> loadCourses() async {
+  Future<List<Course>> getCourses() async {
     if (shouldFail) {
       throw Exception('Simulasi gagal memuat data course');
     }

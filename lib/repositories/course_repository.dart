@@ -1,13 +1,11 @@
 // 2415051064 - Made Bagus Buda Ariawan
 import '../models/course.dart';
-import '../services/course_service.dart';
+import '../services/course_api_service.dart';
 
 class CourseRepository {
-  final CourseService service;
+  CourseRepository(this.apiService);
 
-  CourseRepository(this.service);
+  final CourseApiService apiService;
 
-  Future<List<Course>> getCourses() {
-    return service.loadCourses();
-  }
+  Future<List<Course>> getCourses() => apiService.getCourses();
 }

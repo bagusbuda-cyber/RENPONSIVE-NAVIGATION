@@ -4,17 +4,15 @@ import 'core/constants.dart';
 import 'providers/course_provider.dart';
 import 'screens/responsive_shell.dart';
 import 'repositories/course_repository.dart';
-import 'services/course_service.dart';
+import 'services/course_api_service.dart';
 
 void main() {
-  final courseService = CourseService();
-  final courseRepository = CourseRepository(courseService);
-
+  final courseRepository = CourseRepository(CourseApiService(apiBaseUrl));
   runApp(
     ChangeNotifierProvider(
       create: (_) => CourseProvider(courseRepository)..loadCourses(),
-      child: const CourseExplorerApp(),
-    )
+      child: const CourseExplorerApp(), // sesuaikan jika nama class app-mu MyApp
+    ),
   );
 }
 
