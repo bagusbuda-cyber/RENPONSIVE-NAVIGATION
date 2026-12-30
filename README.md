@@ -66,3 +66,4 @@ flutter run
   2. Pastikan `supabaseUrl` & `supabaseAnonKey` (publishable key) terisi pada `lib/core/supabase_config.dart`
   3. Jalankan skema & policy pada `supabase/courses_schema.sql` di Supabase SQL Editor
   4. Jalankan `flutter test` dan `flutter run`
+  
