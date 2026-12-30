@@ -1,75 +1,39 @@
 import 'package:flutter/material.dart';
-import '../models/course_item.dart';
+import 'package:provider/provider.dart';
+import '../models/course.dart';
+import '../providers/course_provider.dart';
 
 class CourseCard extends StatelessWidget {
-  final CourseItem course;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
+  final Course course;
+  final VoidCallback? onTap;
 
   const CourseCard({
     super.key,
     required this.course,
-    required this.isFavorite,
-    required this.onTap,
-    required this.onToggleFavorite,
+    this.onTap,
   });
-// Tahap 3: CourseCard menerima isFavorite & callback onToggleFavorite dari parent (Single Source of Truth)
+
   @override
   Widget build(BuildContext context) {
+    final isFav = context.watch<CourseProvider>().isFavorite(course.code);
+
     return Card(
-      clipBehavior: Clip.antiAlias,
-      child: GestureDetector(
-        onLongPress: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '${course.code} • ${course.credits} SKS • ${course.status}',
-              ),
-            ),
-          );
-        },
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        course.title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: onToggleFavorite,
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : null,
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('${course.code} • ${course.credits} SKS'),
-                    Text(
-                      course.status,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      child: ListTile(
+        onTap: onTap,
+        title: Text(
+          course.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          '${course.code} • ${course.credits} SKS • ${course.status}',
+        ),
+        trailing: IconButton(
+          onPressed: () {
+            context.read<CourseProvider>().toggleFavorite(course.code);
+          },
+          icon: Icon(
+            isFav ? Icons.favorite : Icons.favorite_border,
+            color: isFav ? Colors.red : null,
           ),
         ),
       ),

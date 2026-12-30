@@ -4,6 +4,9 @@ import '../data/courses_data.dart';
 import 'courses_page.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
+import 'favorites_page.dart';
+import '../providers/course_provider.dart';
+import 'package:provider/provider.dart';
 
 class ResponsiveShell extends StatefulWidget {
   const ResponsiveShell({super.key});
@@ -58,6 +61,8 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
 
   @override
   Widget build(BuildContext context) {
+
+    final courseProvider = context.watch<CourseProvider>();
     final pages = <Widget>[
       HomePage(
         totalCourses: initialCourses.length,
@@ -65,11 +70,12 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         feedbackCount: _feedbacks.length,
         onOpenCourses: () => setState(() => _selectedIndex = 1),
       ),
-      CoursesPage(
-        courses: initialCourses,
-        favorites: _favorites,
-        onToggleFavorite: _toggleFavorite,
-      ),
+     
+     
+      const CoursesPage(),
+      const FavoritesPage(),
+      
+      
       ProfilePage(
         feedbacks: _feedbacks,
         onSubmitFeedback: _addFeedback,

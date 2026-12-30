@@ -1,19 +1,13 @@
 import 'package:flutter/material.dart';
-import '../models/course_item.dart';
+import 'package:provider/provider.dart';
+import '../core/constants.dart';
+import '../models/course.dart';
+import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import 'course_detail_page.dart';
 
 class CoursesPage extends StatefulWidget {
-  final List<CourseItem> courses;
-  final Set<String> favorites;
-  final ValueChanged<String> onToggleFavorite;
-
-  const CoursesPage({
-    super.key,
-    required this.courses,
-    required this.favorites,
-    required this.onToggleFavorite,
-  });
+  const CoursesPage({super.key});
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -22,101 +16,96 @@ class CoursesPage extends StatefulWidget {
 class _CoursesPageState extends State<CoursesPage> {
   String _query = '';
 
-  Future<void> _openDetail(CourseItem course) async {
-    final isFav = widget.favorites.contains(course.code);
-    final result = await Navigator.push<bool>(
+  void _openDetail(Course course) {
+    Navigator.push(
       context,
-      MaterialPageRoute<bool>(
-        builder: (_) => CourseDetailPage(course: course, isFavorite: isFav),
-      ),
-    );
-
-    if (!mounted || result == null) return;
-    if (result != isFav) {
-      widget.onToggleFavorite(course.code);
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          result
-              ? '${course.title} ditandai sebagai Favorite'
-              : '${course.title} dihapus dari Favorite',
-        ),
+      MaterialPageRoute(
+        builder: (_) => CourseDetailPage(course: course),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final filtered = widget.courses.where((c) {
+    final provider = context.watch<CourseProvider>();
+
+    if (provider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (provider.error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Gagal memuat data: ${provider.error}'),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                child: const Text('Coba Lagi'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final filteredCourses = provider.courses.where((course) {
       final q = _query.trim().toLowerCase();
       if (q.isEmpty) return true;
-      return c.title.toLowerCase().contains(q) ||
-          c.code.toLowerCase().contains(q);
+      return course.title.toLowerCase().contains(q) ||
+          course.code.toLowerCase().contains(q);
     }).toList();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final isList = width < 600;
-        final columns = width < 840 ? 2 : 3;
-
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-              child: TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  hintText: 'Search courses...',
-                  border: OutlineInputBorder(),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '$studentId • $studentName',
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                onChanged: (value) => setState(() => _query = value),
               ),
+              Text('Favorites: ${provider.favoriteCount}'),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: TextField(
+            decoration: const InputDecoration(
+              hintText: 'Cari kode atau nama course...',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
             ),
-            Expanded(
-              child: isList
-                  ? ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final item = filtered[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: CourseCard(
-                            course: item,
-                            isFavorite: widget.favorites.contains(item.code),
-                            onTap: () => _openDetail(item),
-                            onToggleFavorite: () =>
-                                widget.onToggleFavorite(item.code),
-                          ),
-                        );
-                      },
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.all(12),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 1.65,
-                      ),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final item = filtered[index];
-                        return CourseCard(
-                          course: item,
-                          isFavorite: widget.favorites.contains(item.code),
-                          onTap: () => _openDetail(item),
-                          onToggleFavorite: () =>
-                              widget.onToggleFavorite(item.code),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        );
-      },
+            onChanged: (value) {
+              setState(() {
+                _query = value;
+              });
+            },
+          ),
+        ),
+        Expanded(
+          child: filteredCourses.isEmpty
+              ? const Center(child: Text('Course tidak ditemukan.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  itemCount: filteredCourses.length,
+                  itemBuilder: (context, index) {
+                    final course = filteredCourses[index];
+                    return CourseCard(
+                      course: course,
+                      onTap: () => _openDetail(course),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
