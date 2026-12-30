@@ -7,32 +7,80 @@ import 'package:renponsive_navigation/services/course_data_source.dart';
 
 class FakeCourseService implements CourseDataSource {
   final bool shouldFail;
+  final List<Course> _items;
+  int _nextId = 3;
 
-  FakeCourseService({this.shouldFail = false});
+  FakeCourseService({this.shouldFail = false})
+      : _items = [
+          const Course(
+            id: 1,
+            code: 'MOB01',
+            title: 'Git & GitHub',
+            credits: 2,
+            status: 'done',
+          ),
+          const Course(
+            id: 2,
+            code: 'MOB05',
+            title: 'State Management',
+            credits: 3,
+            status: 'active',
+          ),
+        ];
 
   @override
   Future<List<Course>> getCourses() async {
     if (shouldFail) {
       throw Exception('Simulasi gagal memuat data course');
     }
-    return const [
-      Course(id: 1, code: 'MOB01', title: 'Git & GitHub', credits: 2, status: 'done'),
-      Course(id: 2, code: 'MOB05', title: 'State Management', credits: 3, status: 'active'),
-    ];
+    return List<Course>.unmodifiable(_items);
   }
 
   @override
-  Future<Course> createCourse(Course course) async => course;
+  Future<Course> createCourse(Course course) async {
+    if (shouldFail) {
+      throw Exception('Simulasi gagal membuat course');
+    }
+    final created = Course(
+      id: _nextId++,
+      code: course.code,
+      title: course.title,
+      credits: course.credits,
+      status: course.status,
+    );
+    _items.add(created);
+    return created;
+  }
 
   @override
-  Future<void> updateCourse(int id, Course course) async {}
+  Future<void> updateCourse(int id, Course course) async {
+    if (shouldFail) {
+      throw Exception('Simulasi gagal memperbarui course');
+    }
+    final index = _items.indexWhere((c) => c.id == id);
+    if (index == -1) {
+      throw Exception('Course dengan ID $id tidak ditemukan');
+    }
+    _items[index] = Course(
+      id: id,
+      code: course.code,
+      title: course.title,
+      credits: course.credits,
+      status: course.status,
+    );
+  }
 
   @override
-  Future<void> deleteCourse(int id) async {}
+  Future<void> deleteCourse(int id) async {
+    if (shouldFail) {
+      throw Exception('Simulasi gagal menghapus course');
+    }
+    _items.removeWhere((c) => c.id == id);
+  }
 }
 
 void main() {
-  group('CourseProvider Unit Test (2415051064)', () {
+  group('CourseProvider CRUD & State Unit Test (2415051064)', () {
     test('loadCourses berhasil memuat data dan menghitung statistik', () async {
       final repo = CourseRepository(FakeCourseService());
       final provider = CourseProvider(repo);
@@ -59,19 +107,63 @@ void main() {
       expect(provider.courses, isEmpty);
     });
 
-    test('toggleFavorite menambah, menghapus, dan sinkron dengan favoriteCount', () async {
+    test('createCourse menambah course baru dan me-refresh daftar', () async {
       final repo = CourseRepository(FakeCourseService());
       final provider = CourseProvider(repo);
       await provider.loadCourses();
 
-      expect(provider.favoriteCount, 0);
+      final created = await provider.createCourse(
+        const Course(
+          code: 'MOB09',
+          title: 'Supabase Integration',
+          credits: 3,
+          status: 'planned',
+        ),
+      );
+
+      expect(created.id, 3);
+      expect(provider.courses.length, 3);
+      expect(provider.courses.last.code, 'MOB09');
+      expect(provider.totalCredits, 8);
+    });
+
+    test('updateCourse memperbarui data course sesuai ID', () async {
+      final repo = CourseRepository(FakeCourseService());
+      final provider = CourseProvider(repo);
+      await provider.loadCourses();
+
+      await provider.updateCourse(
+        2,
+        const Course(
+          id: 2,
+          code: 'MOB05',
+          title: 'State Management (Revisi)',
+          credits: 4,
+          status: 'done',
+        ),
+      );
+
+      final updated = provider.courses.firstWhere((c) => c.id == 2);
+      expect(updated.title, 'State Management (Revisi)');
+      expect(updated.credits, 4);
+      expect(updated.status, 'done');
+      expect(provider.doneCount, 2);
+      expect(provider.totalCredits, 6);
+    });
+
+    test('deleteCourse menghapus course dan membersihkan data dari favorites', () async {
+      final repo = CourseRepository(FakeCourseService());
+      final provider = CourseProvider(repo);
+      await provider.loadCourses();
 
       provider.toggleFavorite('MOB05');
       expect(provider.isFavorite('MOB05'), true);
       expect(provider.favoriteCount, 1);
-      expect(provider.favoriteCourses.first.code, 'MOB05');
 
-      provider.toggleFavorite('MOB05');
+      await provider.deleteCourse(2);
+
+      expect(provider.courses.length, 1);
+      expect(provider.courses.any((c) => c.id == 2), false);
       expect(provider.isFavorite('MOB05'), false);
       expect(provider.favoriteCount, 0);
     });

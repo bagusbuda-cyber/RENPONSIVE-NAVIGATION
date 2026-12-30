@@ -51,3 +51,18 @@ flutter run
 - **Kolom:** `id` (`bigint`, PK identity), `code` (`text`), `title` (`text`), `credits` (`integer > 0`), `status` (`planned` | `active` | `done`), `created_at` (`timestamptz`)
 - **Keamanan (RLS):** Row Level Security diaktifkan dengan policy latihan `Allow anon CRUD for lab practice` (untuk tahap latihan CRUD tanpa autentikasi; pada aplikasi produksi policy wajib dibatasi berdasarkan `auth.uid()`).
 - **File Skrip:** `supabase/courses_schema.sql`
+
+## Ringkasan Final Aplikasi — Course Data Manager
+- **Mahasiswa:** Made Bagus Buda Ariawan (`2415051064`)
+- **Arsitektur:** Repository Pattern (`CourseDataSource` -> `CourseApiService` / `CourseSupabaseService` -> `CourseRepository` -> `CourseProvider` -> UI Screens)
+- **Fitur Utama:**
+  - Navigasi responsif (`Home`, `Courses`, `Favorites`, `Profile`)
+  - Penanganan state eksplisit: *loading*, *success*, *empty*, dan *error* (`ErrorView` + *Retry*)
+  - CRUD penuh (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) terhubung ke database PostgreSQL Supabase (`public.courses`) dengan RLS aktif
+  - Validasi form, proteksi *double submit* (`_isSaving`), konfirmasi hapus (`AlertDialog`), `SnackBar`, pemeriksaan `context.mounted`, serta pembersihan otomatis *favorites* saat data dihapus
+  - Unit test otomatis untuk state management & alur CRUD di `test/course_provider_test.dart`
+- **Cara Menjalankan:**
+  1. Jalankan `flutter pub get`
+  2. Pastikan `supabaseUrl` & `supabaseAnonKey` (publishable key) terisi pada `lib/core/supabase_config.dart`
+  3. Jalankan skema & policy pada `supabase/courses_schema.sql` di Supabase SQL Editor
+  4. Jalankan `flutter test` dan `flutter run`
