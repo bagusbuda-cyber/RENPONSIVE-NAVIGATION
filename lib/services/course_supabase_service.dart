@@ -41,7 +41,10 @@ class CourseSupabaseService implements CourseDataSource {
   }
 
   @override
-  Future<void> deleteCourse(int id) {
-    throw UnimplementedError('deleteCourse akan diimplementasikan di Tahap 15');
+  Future<void> deleteCourse(int id) async {
+    await _client
+        .from(_table)
+        .delete()
+        .eq('id', id);
   }
 }
