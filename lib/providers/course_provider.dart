@@ -85,4 +85,21 @@ class CourseProvider extends ChangeNotifier {
     await repository.updateCourse(id, course);
     await loadCourses();
   }
+  Future<void> deleteCourse(int id) async {
+    String? deletedCode;
+    for (final c in courses) {
+      if (c.id == id) {
+        deletedCode = c.code;
+        break;
+      }
+    }
+
+    await repository.deleteCourse(id);
+
+    if (deletedCode != null && isFavorite(deletedCode)) {
+      toggleFavorite(deletedCode);
+    }
+
+    await loadCourses();
+  }
 }
