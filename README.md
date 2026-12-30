@@ -27,3 +27,19 @@ Aplikasi **Course Explorer v2** dibangun untuk menerapkan pola manajemen state (
 ```bash
 flutter pub get
 flutter run
+
+## Dokumentasi REST Endpoint (Pertemuan 7 - Tahap 1)
+- **Mahasiswa:** 2415051064 - Made Bagus Buda Ariawan
+- **Base URL:** `https://jsonplaceholder.typicode.com`
+- **Endpoint GET:** `https://jsonplaceholder.typicode.com/posts`
+- **HTTP Method:** `GET`
+- **Status Code:** `200 OK`
+- **Resource:** `posts` (API latihan dummy; operasi write seperti POST/PUT/DELETE bersifat simulasi dan tidak persisten)
+
+### Struktur Field JSON yang Ditemukan
+1. `id` (`int`) — Identifier unik resource
+2. `userId` (`int`) — Identifier pemilik/pembuat data
+3. `title` (`String`) — Judul item
+4. `body` (`String`) — Isi/deskripsi item
+
+*(Catatan: Untuk kebutuhan model `Course`, nantinya field JSON akan dipetakan ke model Dart `Course` dengan field `id`, `code`, `title`, `credits`, dan `status`.)*
