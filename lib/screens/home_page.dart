@@ -6,6 +6,7 @@ import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import '../widgets/error_view.dart';
 import 'course_detail_page.dart';
+import 'course_form_page.dart';
 
 class HomePage extends StatelessWidget {
   final int feedbackCount;
@@ -49,6 +50,21 @@ class HomePage extends StatelessWidget {
                     : () => context.read<CourseProvider>().loadCourses(),
                 icon: const Icon(Icons.refresh),
               ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CourseFormPage(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Course'),
             ),
           ),
           const SizedBox(height: 12),

@@ -76,4 +76,9 @@ class CourseProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<Course> createCourse(Course course) async {
+    final created = await repository.createCourse(course);
+    await loadCourses();
+    return created;
+  }
 }

@@ -9,7 +9,7 @@ class CourseApiService {
   final String baseUrl;
 
   Future<List<Course>> getCourses() async {
-    final response = await http.get(Uri.parse('$baseUrl/posts?_limit=5'));
+    final response = await http.get(Uri.parse('$baseUrl/posts?_limit=15'));
     if (response.statusCode != 200) {
       throw Exception('Gagal mengambil course (HTTP ${response.statusCode})');
     }
@@ -18,5 +18,20 @@ class CourseApiService {
     return data
         .map((e) => Course.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<Course> createCourse(Course course) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/posts'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(course.toJson()),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return Course.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+    }
+    throw Exception('Gagal membuat course (HTTP ${response.statusCode})');
   }
 }
