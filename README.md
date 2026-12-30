@@ -43,3 +43,11 @@ flutter run
 4. `body` (`String`) — Isi/deskripsi item
 
 *(Catatan: Untuk kebutuhan model `Course`, nantinya field JSON akan dipetakan ke model Dart `Course` dengan field `id`, `code`, `title`, `credits`, dan `status`.)*
+
+## Skema Database Supabase (Pertemuan 7 - Tahap 11)
+- **Mahasiswa:** 2415051064 - Made Bagus Buda Ariawan
+- **Project Supabase:** `course-data-manager`
+- **Tabel:** `public.courses`
+- **Kolom:** `id` (`bigint`, PK identity), `code` (`text`), `title` (`text`), `credits` (`integer > 0`), `status` (`planned` | `active` | `done`), `created_at` (`timestamptz`)
+- **Keamanan (RLS):** Row Level Security diaktifkan dengan policy latihan `Allow anon CRUD for lab practice` (untuk tahap latihan CRUD tanpa autentikasi; pada aplikasi produksi policy wajib dibatasi berdasarkan `auth.uid()`).
+- **File Skrip:** `supabase/courses_schema.sql`
