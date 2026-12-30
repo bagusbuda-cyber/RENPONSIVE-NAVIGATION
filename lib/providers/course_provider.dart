@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../core/constants.dart';
 import '../models/course.dart';
 import '../repositories/course_repository.dart';
+import '../core/error_handler.dart';
 
 class CourseProvider extends ChangeNotifier {
   final CourseRepository repository;
@@ -60,46 +61,59 @@ class CourseProvider extends ChangeNotifier {
       return matchesStatus && matchesQuery;
     }).toList();
   }
-
-  Future<void> loadCourses() async {
+Future<void> loadCourses() async {
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 400));
       courses = await repository.getCourses();
     } catch (e) {
-      error = e.toString();
+      error = ErrorHandler.format(e);
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
+
   Future<Course> createCourse(Course course) async {
-    final created = await repository.createCourse(course);
-    await loadCourses();
-    return created;
+    try {
+      final created = await repository.createCourse(course);
+      await loadCourses();
+      return created;
+    } catch (e) {
+      throw Exception(ErrorHandler.format(e));
+    }
   }
+
   Future<void> updateCourse(int id, Course course) async {
-    await repository.updateCourse(id, course);
-    await loadCourses();
+    try {
+      await repository.updateCourse(id, course);
+      await loadCourses();
+    } catch (e) {
+      throw Exception(ErrorHandler.format(e));
+    }
   }
+
   Future<void> deleteCourse(int id) async {
-    String? deletedCode;
-    for (final c in courses) {
-      if (c.id == id) {
-        deletedCode = c.code;
-        break;
+    try {
+      String? deletedCode;
+      for (final c in courses) {
+        if (c.id == id) {
+          deletedCode = c.code;
+          break;
+        }
       }
+
+      await repository.deleteCourse(id);
+
+      if (deletedCode != null && isFavorite(deletedCode)) {
+        toggleFavorite(deletedCode);
+      }
+
+      await loadCourses();
+    } catch (e) {
+      throw Exception(ErrorHandler.format(e));
     }
-
-    await repository.deleteCourse(id);
-
-    if (deletedCode != null && isFavorite(deletedCode)) {
-      toggleFavorite(deletedCode);
-    }
-
-    await loadCourses();
   }
 }

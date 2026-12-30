@@ -31,3 +31,6 @@ insert into public.courses (code, title, credits, status) values
   ('MOB05', 'State Management dengan Provider', 3, 'done'),
   ('MOB07', 'REST API & Supabase Integration', 3, 'active'),
   ('MOB08', 'Local Storage & Offline Sync', 3, 'planned');
+
+  alter table public.courses
+  add constraint courses_code_unique unique (code);

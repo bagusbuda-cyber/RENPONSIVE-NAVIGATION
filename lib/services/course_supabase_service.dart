@@ -8,13 +8,15 @@ class CourseSupabaseService implements CourseDataSource {
 
   final SupabaseClient _client;
   static const String _table = 'courses';
+  static const Duration _timeout = Duration(seconds: 10);
 
   @override
   Future<List<Course>> getCourses() async {
     final response = await _client
         .from(_table)
         .select('id, code, title, credits, status')
-        .order('id', ascending: true);
+        .order('id', ascending: true)
+        .timeout(_timeout);
 
     return (response as List<dynamic>)
         .map((e) => Course.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -27,7 +29,8 @@ class CourseSupabaseService implements CourseDataSource {
         .from(_table)
         .insert(course.toJson())
         .select('id, code, title, credits, status')
-        .single();
+        .single()
+        .timeout(_timeout);
 
     return Course.fromJson(response);
   }
@@ -37,7 +40,8 @@ class CourseSupabaseService implements CourseDataSource {
     await _client
         .from(_table)
         .update(course.toJson())
-        .eq('id', id);
+        .eq('id', id)
+        .timeout(_timeout);
   }
 
   @override
@@ -45,6 +49,7 @@ class CourseSupabaseService implements CourseDataSource {
     await _client
         .from(_table)
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .timeout(_timeout);
   }
 }
