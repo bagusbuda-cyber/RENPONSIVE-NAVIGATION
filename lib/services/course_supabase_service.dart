@@ -33,8 +33,11 @@ class CourseSupabaseService implements CourseDataSource {
   }
 
   @override
-  Future<void> updateCourse(int id, Course course) {
-    throw UnimplementedError('updateCourse akan diimplementasikan di Tahap 14');
+  Future<void> updateCourse(int id, Course course) async {
+    await _client
+        .from(_table)
+        .update(course.toJson())
+        .eq('id', id);
   }
 
   @override
