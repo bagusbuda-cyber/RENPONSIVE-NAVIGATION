@@ -81,4 +81,8 @@ class CourseProvider extends ChangeNotifier {
     await loadCourses();
     return created;
   }
+  Future<void> updateCourse(int id, Course course) async {
+    await repository.updateCourse(id, course);
+    await loadCourses();
+  }
 }

@@ -6,7 +6,11 @@ import '../models/course.dart';
 import '../providers/course_provider.dart';
 
 class CourseFormPage extends StatefulWidget {
-  const CourseFormPage({super.key});
+  final Course? course;
+
+  const CourseFormPage({super.key, this.course});
+
+  bool get isEditMode => course != null;
 
   @override
   State<CourseFormPage> createState() => _CourseFormPageState();
@@ -14,12 +18,27 @@ class CourseFormPage extends StatefulWidget {
 
 class _CourseFormPageState extends State<CourseFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _codeController = TextEditingController();
-  final _titleController = TextEditingController();
-  final _creditsController = TextEditingController();
+  late final TextEditingController _codeController;
+  late final TextEditingController _titleController;
+  late final TextEditingController _creditsController;
 
-  String _status = 'planned';
+  late String _status;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.course;
+    _codeController = TextEditingController(text: existing?.code ?? '');
+    _titleController = TextEditingController(text: existing?.title ?? '');
+    _creditsController = TextEditingController(
+      text: existing != null ? existing.credits.toString() : '',
+    );
+    const allowedStatus = ['planned', 'active', 'done'];
+    _status = (existing != null && allowedStatus.contains(existing.status))
+        ? existing.status
+        : 'planned';
+  }
 
   @override
   void dispose() {
@@ -35,7 +54,8 @@ class _CourseFormPageState extends State<CourseFormPage> {
 
     setState(() => _isSaving = true);
 
-    final newCourse = Course(
+    final payload = Course(
+      id: widget.course?.id,
       code: _codeController.text.trim().toUpperCase(),
       title: _titleController.text.trim(),
       credits: int.parse(_creditsController.text.trim()),
@@ -43,16 +63,36 @@ class _CourseFormPageState extends State<CourseFormPage> {
     );
 
     try {
-      final created = await context.read<CourseProvider>().createCourse(newCourse);
-      if (!context.mounted) return;
+      final provider = context.read<CourseProvider>();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Course ${created.code} - ${created.title} berhasil dibuat (ID: ${created.id ?? '-'})',
+      if (widget.isEditMode) {
+        final courseId = widget.course!.id;
+        if (courseId == null) {
+          throw Exception('ID course tidak tersedia untuk update');
+        }
+        await provider.updateCourse(courseId, payload);
+        if (!context.mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Course ${payload.code} - ${payload.title} berhasil diperbarui',
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        final created = await provider.createCourse(payload);
+        if (!context.mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Course ${created.code} - ${created.title} berhasil dibuat (ID: ${created.id ?? '-'})',
+            ),
+          ),
+        );
+      }
+
       Navigator.pop(context, true);
     } catch (e) {
       if (!context.mounted) return;
@@ -60,7 +100,7 @@ class _CourseFormPageState extends State<CourseFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red.shade700,
-          content: Text('Gagal menyimpan course: $e'),
+          content: Text('Gagal menyimpan perubahan: $e'),
         ),
       );
     } finally {
@@ -72,9 +112,11 @@ class _CourseFormPageState extends State<CourseFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isEdit = widget.isEditMode;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tambah Course'),
+        title: Text(isEdit ? 'Edit Course' : 'Tambah Course'),
       ),
       body: Form(
         key: _formKey,
@@ -83,24 +125,32 @@ class _CourseFormPageState extends State<CourseFormPage> {
           children: [
             Card(
               color: Colors.blue.shade50,
-              child: const ListTile(
+              child: ListTile(
                 dense: true,
-                leading: Icon(Icons.badge_outlined),
-                title: Text(
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text(
                   studentName,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: Text('NIM: $studentId • Form Create Course (POST)'),
+                subtitle: Text(
+                  isEdit
+                      ? 'NIM: $studentId • Form Edit Course (PUT)'
+                      : 'NIM: $studentId • Form Create Course (POST)',
+                ),
               ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _codeController,
+              readOnly: isEdit,
               enabled: !_isSaving,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Kode Course (contoh: MOB07)',
-                border: OutlineInputBorder(),
+                helperText: isEdit
+                    ? 'Kode course read-only karena digunakan sebagai kunci favorites'
+                    : null,
+                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -176,8 +226,12 @@ class _CourseFormPageState extends State<CourseFormPage> {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.save),
-              label: Text(_isSaving ? 'Menyimpan...' : 'Simpan Course'),
+                  : Icon(isEdit ? Icons.save_as : Icons.save),
+              label: Text(
+                _isSaving
+                    ? 'Menyimpan...'
+                    : (isEdit ? 'Simpan Perubahan' : 'Simpan Course'),
+              ),
             ),
           ],
         ),

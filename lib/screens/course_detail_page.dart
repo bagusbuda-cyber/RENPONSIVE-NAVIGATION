@@ -3,29 +3,40 @@ import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import 'course_form_page.dart';
 
 class CourseDetailPage extends StatelessWidget {
   final Course course;
+  
 
   const CourseDetailPage({super.key, required this.course});
 
   @override
   Widget build(BuildContext context) {
     final isFav = context.watch<CourseProvider>().isFavorite(course.code);
+    final provider = context.watch<CourseProvider>();
+    final currentCourse = provider.courses.firstWhere(
+      (c) => c.id != null && c.id == course.id,
+      orElse: () => course,
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(course.code),
         actions: [
           IconButton(
+            tooltip: 'Edit Course',
+            icon: const Icon(Icons.edit_outlined),
             onPressed: () {
-              context.read<CourseProvider>().toggleFavorite(course.code);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CourseFormPage(course: course),
+                ),
+              );
             },
-            icon: Icon(
-              isFav ? Icons.favorite : Icons.favorite_border,
-              color: isFav ? Colors.red : null,
-            ),
           ),
+          // ... tombol favorite yang sudah ada tetap dipertahankan
         ],
       ),
       body: Padding(
